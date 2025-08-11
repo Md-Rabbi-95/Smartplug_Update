@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>{% block title %}Smart Home{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="/static/dashboard/styles.css" rel="stylesheet" />
+
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="brand">🏠 Smart Home</a>
+    <nav></nav>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="/static/dashboard/app.js" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

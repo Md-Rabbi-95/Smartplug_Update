@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ house.name }}{% endblock %}
+{% block content %}
+<h1>{{ house.name }}</h1>
+
+<section class="rooms-grid">
+  {% for room in house.rooms.all %}
+  <a class="room-card" href="{% url 'dashboard:room_detail' room.id %}">
+    <div class="room-title">🛋️ {{ room.name }}</div>
+    <div class="room-meta">{{ room.devices.count }} device{{ room.devices.count|pluralize }}</div>
+    <div class="room-devices">
+      {% for d in room.devices.all|slice:":4" %}
+      <div class="device-chip {{ d.is_on|yesno:'on,off' }}">
+        <span class="dot"></span>{{ d.name }}
+      </div>
+      {% endfor %}
+    </div>
+  </a>
+  {% empty %}
+  <p>No rooms yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

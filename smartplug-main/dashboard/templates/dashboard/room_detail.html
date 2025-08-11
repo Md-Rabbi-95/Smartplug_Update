@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ room.name }} • {{ room.house.name }}{% endblock %}
+{% block content %}
+<a class="back" href="/">&larr; Back</a>
+<h1>{{ room.name }}</h1>
+
+<div class="devices-grid">
+  {% for d in room.devices.all %}
+  <div class="device-card" data-device-id="{{ d.id }}">
+    <div class="device-header">
+      <div class="device-name">{{ d.name }}</div>
+      <a class="device-link" href="{% url 'dashboard:device_detail' d.id %}">details</a>
+    </div>
+    <div class="device-state">
+      <span class="badge {{ d.is_on|yesno:'on,off' }}">{{ d.is_on|yesno:'ON,OFF' }}</span>
+      <span class="power">{{ d.last_power_w|default:"-" }} W</span>
+    </div>
+    <div class="device-actions">
+      <button class="btn toggle" data-on="{{ d.is_on|yesno:'1,0' }}">
+        {{ d.is_on|yesno:'Turn Off,Turn On' }}
+      </button>
+      <button class="btn refresh">Refresh Power</button>
+    </div>
+  </div>
+  {% empty %}
+  <p>No devices in this room.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("click", async (e) => {
+  const toggle = e.target.closest(".toggle");
+  const refresh = e.target.closest(".refresh");
+  if (!toggle && !refresh) return;
+  const card = e.target.closest(".device-card");
+  const id = card.dataset.deviceId;
+
+  if (toggle) {
+    const wantOn = toggle.dataset.on === "0";
+    const form = new FormData();
+    form.append("on", wantOn ? "1" : "0");
+    const resp = await fetch(`/api/device/${id}/toggle/`, {
+      method: "POST",
+      body: form,
+      headers: { "X-CSRFToken": window.csrfToken || "" }
+    });
+    const data = await resp.json();
+    if (data.ok) location.reload();
+  }
+
+  if (refresh) {
+    const resp = await fetch(`/api/device/${id}/power/`);
+    const data = await resp.json();
+    if (data.ok) location.reload();
+  }
+});
+</script>
+{% endblock %}
